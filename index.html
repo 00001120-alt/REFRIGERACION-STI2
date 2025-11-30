@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nomograma Digital R404A – Cálculo de Diámetro de Tubería</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050816;
+      --card: #0f172a;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.1);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --border: #1f2937;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      padding: 1.5rem 1rem 0.5rem;
+      text-align: center;
+      color: #f9fafb;
+    }
+
+    header h1 {
+      margin: 0.2rem 0;
+      font-size: clamp(1.3rem, 2vw, 1.7rem);
+      font-weight: 700;
+    }
+
+    header span {
+      display: inline-block;
+      padding: 0.1rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+    }
+
+    main {
+      width: 100%;
+      max-width: 960px;
+      padding: 0 1rem 2rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.75);
+      padding: 1.5rem 1.75rem;
+    }
+
+    .card h2 {
+      margin: 0 0 1rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .card h2 span.icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 0.9rem;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-md);
+      border: 1px solid #111827;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+      background: #020617;
+    }
+
+    input::placeholder {
+      color: #4b5563;
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: #6b7280;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border-radius: 999px;
+      border: none;
+      margin-top: 0.5rem;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      font-size: 0.9rem;
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(22, 163, 74, 0.55);
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 10px 20px rgba(22, 163, 74, 0.4);
+    }
+
+    .result-header {
+      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .result-main {
+      font-size: 1.1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .result-main strong {
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: #020617;
+    }
+
+    .result-badge span {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    th,
+    td {
+      padding: 0.35rem 0.4rem;
+      text-align: left;
+      border-bottom: 1px solid #111827;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    td {
+      color: #e5e7eb;
+    }
+
+    .warn {
+      margin-top: 0.9rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-md);
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      font-size: 0.78rem;
+    }
+
+    .info {
+      margin-top: 0.7rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: var(--radius-md);
+      background: rgba(37, 99, 235, 0.05);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #bfdbfe;
+      font-size: 0.74rem;
+    }
+
+    .method-block {
+      margin-top: 0.9rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.6);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .method-block h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+
+    .method-block ul {
+      padding-left: 1.1rem;
+      margin: 0.1rem 0;
+    }
+
+    .method-block li {
+      margin-bottom: 0.2rem;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 0.5rem 0 1rem;
+      font-size: 0.65rem;
+      color: #4b5563;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span>R404A · Herramienta web</span>
+    <h1>Nomograma Digital de Tuberías para R404A</h1>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- FORMULARIO -->
+      <section class="card">
+        <h2>
+          <span class="icon">🔧</span>
+          Datos de entrada
+        </h2>
+
+        <form id="form-nomograma" autocomplete="off">
+          <div class="field">
+            <label for="capacidadTR">Capacidad de refrigeración (TR)</label>
+            <input
+              id="capacidadTR"
+              type="number"
+              step="0.1"
+              min="0"
+              placeholder="Ej: 10"
+              required
+            />
+            <div class="hint">1 TR ≈ 3.52 kW de carga térmica.</div>
+          </div>
+
+          <div class="field">
+            <label for="longitud">Longitud equivalente de la tubería (m)</label>
+            <input
+              id="longitud"
+              type="number"
+              step="0.1"
+              min="0"
+              placeholder="Incluya codos, válvulas, etc. en longitud equivalente"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="tipoLinea">Tipo de línea</label>
+            <select id="tipoLinea">
+              <option value="succion">Succión (vapor de retorno)</option>
+              <option value="liquido">Línea de líquido</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="deltaPmax">Caída de presión permitida (kPa)</label>
+            <input
+              id="deltaPmax"
+              type="number"
+              step="0.1"
+              min="0"
+              placeholder="Ej: 25"
+              required
+            />
+            <div class="hint">
+              Caída total máxima aceptable entre el inicio y el final de la línea considerada.
+            </div>
+          </div>
+
+          <button type="submit">Calcular diámetro mínimo</button>
+        </form>
+
+        <div class="info">
+          Esta herramienta estima el diámetro de tubería de cobre para R404A
+          evaluando velocidades y caída de presión con la ecuación de Darcy–Weisbach,
+          y selecciona el diámetro comercial más pequeño que cumpla con los criterios.
+        </div>
+      </section>
+
+      <!-- RESULTADOS -->
+      <section class="card">
+        <h2>
+          <span class="icon">📊</span>
+          Resultado del dimensionamiento
+        </h2>
+
+        <div id="resultado">
+          <p class="result-header">
+            Introduce los datos de operación para obtener el diámetro
+            recomendado de la tubería y un resumen de los cálculos realizados.
+          </p>
+
+          <div class="method-block">
+            <h3>Resumen del modelo de cálculo</h3>
+            <ul>
+              <li>Se convierte la capacidad en TR a carga térmica (kW) usando 1 TR ≈ 3.52 kW.</li>
+              <li>Se estima el caudal másico de R404A a partir de un efecto frigorífico típico.</li>
+              <li>Se asumen densidades típicas de R404A para succión (vapor) y líquido.</li>
+              <li>Para cada diámetro comercial se calculan velocidad y caída de presión con Darcy–Weisbach.</li>
+              <li>Se selecciona el menor diámetro que cumple la velocidad recomendada y la caída de presión indicada.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Herramienta de apoyo para ingeniería de refrigeración · Publicado con GitHub Pages
+  </footer>
+
+  <script>
+    // -----------------------------
+    // TABLA DE DIÁMETROS COMERCIALES (COBRE)
+    // Diámetro interno aproximado en mm
+    // -----------------------------
+    const DIAMETROS_COMERCIALES = [
+      { nombre: '3/8"', din_mm: 8.1 },
+      { nombre: '1/2"', din_mm: 11.3 },
+      { nombre: '5/8"', din_mm: 13.5 },
+      { nombre: '3/4"', din_mm: 16.2 },
+      { nombre: '7/8"', din_mm: 18.8 },
+      { nombre: '1"', din_mm: 21.4 },
+      { nombre: '1-1/8"', din_mm: 24.0 },
+      { nombre: '1-3/8"', din_mm: 29.6 },
+      { nombre: '1-5/8"', din_mm: 35.4 },
+      { nombre: '2"', din_mm: 47.6 }
+    ];
+
+    // -----------------------------
+    // FUNCIÓN PRINCIPAL DE CÁLCULO
+    // -----------------------------
+    function calcularDiametroTuberia(capacidadTR, longitud_m, tipoLinea, deltaPmax_kPa) {
+      // 1) Caudal másico aproximado a partir de TR
+      // Q [kW] = TR * 3.517
+      // Refrigeración efectiva ≈ 160 kJ/kg → m_dot ≈ Q/160
+      const m_dot = capacidadTR * 0.022; // kg/s aprox
+
+      // 2) Propiedades típicas del R404A según tipo de línea
+      let rho; // densidad [kg/m³]
+      let v_max; // velocidad máxima aceptable [m/s]
+      let f; // factor de fricción Darcy aproximado
+      let descripcion;
+
+      if (tipoLinea === "succion") {
+        rho = 35; // vapor saturado aprox
+        v_max = 12; // límite confortable
+        f = 0.02;
+        descripcion = "Línea de succión (vapor)";
+      } else {
+        rho = 1100; // líquido aprox
+        v_max = 2; // mantener baja la velocidad
+        f = 0.018;
+        descripcion = "Línea de líquido";
+      }
+
+      const resultadosCandidatos = [];
+
+      // 3) Recorremos los diámetros comerciales
+      for (const diam of DIAMETROS_COMERCIALES) {
+        const D_m = diam.din_mm / 1000; // mm → m
+        const area = (Math.PI * D_m * D_m) / 4;
+
+        const velocidad = m_dot / (rho * area); // m/s
+
+        // Evitamos valores no físicos
+        if (!isFinite(velocidad) || velocidad <= 0) continue;
+
+        // Pérdida de carga por Darcy–Weisbach: ΔP = f * (L/D) * (ρ * v² / 2)
+        const deltaP_Pa = f * (longitud_m / D_m) * (rho * velocidad * velocidad / 2);
+        const deltaP_kPa = deltaP_Pa / 1000;
+
+        resultadosCandidatos.push({
+          nombre: diam.nombre,
+          din_mm: diam.din_mm,
+          velocidad,
+          deltaP_kPa
+        });
+      }
+
+      // 4) Elegimos el diámetro mínimo que cumple velocidad y caída de presión
+      let seleccionado = null;
+      let v_max_lim = v_max;
+      let advertencias = [];
+
+      for (const r of resultadosCandidatos) {
+        if (r.velocidad <= v_max_lim && r.deltaP_kPa <= deltaPmax_kPa) {
+          seleccionado = r;
+          break;
+        }
+      }
+
+      // Si ninguno cumple, tomamos el mayor y avisamos
+      if (!seleccionado) {
+        seleccionado = resultadosCandidatos[resultadosCandidatos.length - 1];
+        advertencias.push(
+          "Ningún diámetro comercial cumple simultáneamente la velocidad máxima y la caída de presión indicada. " +
+          "Se sugiere el diámetro comercial más grande disponible. Verificar con tablas de fabricante."
+        );
+      }
+
+      return {
+        tipoLinea,
+        descripcion,
+        diametroNominal: seleccionado.nombre,
+        diametroInterno_mm: seleccionado.din_mm,
+        velocidad_m_s: seleccionado.velocidad,
+        deltaP_kPa: seleccionado.deltaP_kPa,
+        advertencias,
+        m_dot
+      };
+    }
+
+    // -----------------------------
+    // MANEJO DEL FORMULARIO E INTERFAZ
+    // -----------------------------
+    const form = document.getElementById("form-nomograma");
+    const resultadoDiv = document.getElementById("resultado");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const capacidadTR = parseFloat(document.getElementById("capacidadTR").value);
+      const longitud_m = parseFloat(document.getElementById("longitud").value);
+      const tipoLinea = document.getElementById("tipoLinea").value;
+      const deltaPmax_kPa = parseFloat(document.getElementById("deltaPmax").value);
+
+      if (
+        isNaN(capacidadTR) ||
+        isNaN(longitud_m) ||
+        isNaN(deltaPmax_kPa) ||
+        capacidadTR <= 0 ||
+        longitud_m <= 0 ||
+        deltaPmax_kPa <= 0
+      ) {
+        resultadoDiv.innerHTML =
+          '<p class="warn">Por favor ingresa valores numéricos positivos en todos los campos.</p>';
+        return;
+      }
+
+      const res = calcularDiametroTuberia(
+        capacidadTR,
+        longitud_m,
+        tipoLinea,
+        deltaPmax_kPa
+      );
+
+      const tipoTexto =
+        res.tipoLinea === "succion" ? "Succión (vapor de retorno)" : "Línea de líquido";
+
+      // Render de resultados + explicación de cálculos
+      resultadoDiv.innerHTML = `
+        <div class="result-header">
+          Tipo de línea: <strong>${tipoTexto}</strong>
+        </div>
+
+        <div class="result-main">
+          Diámetro comercial recomendado:<br />
+          <strong>${res.diametroNominal}</strong>
+          <span class="result-badge">
+            <span></span> diámetro interno aproximado ≈ ${res.diametroInterno_mm.toFixed(1)} mm
+          </span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Magnitud</th>
+              <th>Valor estimado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Capacidad considerada</td>
+              <td>${capacidadTR.toFixed(2)} TR (≈ ${(capacidadTR * 3.517).toFixed(2)} kW)</td>
+            </tr>
+            <tr>
+              <td>Caudal másico estimado</td>
+              <td>${res.m_dot.toFixed(3)} kg/s</td>
+            </tr>
+            <tr>
+              <td>Velocidad del refrigerante</td>
+              <td>${res.velocidad_m_s.toFixed(2)} m/s</td>
+            </tr>
+            <tr>
+              <td>Caída de presión en la línea</td>
+              <td>${res.deltaP_kPa.toFixed(2)} kPa</td>
+            </tr>
+            <tr>
+              <td>Longitud equivalente utilizada</td>
+              <td>${longitud_m.toFixed(1)} m</td>
+            </tr>
+            <tr>
+              <td>Caída de presión permitida (dato)</td>
+              <td>${deltaPmax_kPa.toFixed(2)} kPa</td>
+            </tr>
+          </tbody>
+        </table>
+
+        ${
+          res.advertencias.length
+            ? `<div class="warn">${res.advertencias
+                .map((t) => `<div>• ${t}</div>`)
+                .join("")}</div>`
+            : ""
+        }
+
+        <div class="method-block">
+          <h3>Cómo se realizaron los cálculos</h3>
+          <ul>
+            <li>La capacidad en TR se convierte a potencia térmica con 1 TR ≈ 3.52 kW.</li>
+            <li>El caudal másico de R404A se estima suponiendo un efecto frigorífico típico de ≈160 kJ/kg.</li>
+            <li>Se asignan densidades típicas de R404A:
+              vapor (succión) ≈ 35 kg/m³ y líquido ≈ 1100 kg/m³.</li>
+            <li>Para cada diámetro comercial se calcula el área interna y la velocidad
+              del refrigerante con v = ṁ / (ρ · A).</li>
+            <li>La caída de presión se estima con la ecuación de Darcy–Weisbach:
+              ΔP = f · (L/D) · (ρ · v² / 2), expresada en kPa.</li>
+            <li>Se selecciona el diámetro comercial más pequeño cuya velocidad esté
+              dentro de un rango típico y cuya ΔP calculada no supere la caída de
+              presión permitida ingresada por el usuario.</li>
+          </ul>
+        </div>
+
+        <div class="info">
+          Este modelo es de carácter orientativo y utiliza propiedades promedio
+          de R404A. Para un diseño definitivo se recomienda contrastar los
+          resultados con nomogramas y tablas de fabricante del refrigerante y
+          de tuberías.
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>
